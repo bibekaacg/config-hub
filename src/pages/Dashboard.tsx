@@ -1,10 +1,14 @@
 import { useMemo } from "react";
-import { getAllConfigs } from "@/lib/config-store";
+import { useNavigate } from "react-router-dom";
+import { useAppSelector } from "@/store";
 import StatCard from "@/components/StatCard";
 import ConfigTable from "@/components/ConfigTable";
+import { Button } from "@/components/ui/button";
+import { Plus, Pencil } from "lucide-react";
 
 export default function Dashboard() {
-  const configs = getAllConfigs();
+  const configs = useAppSelector((s) => s.config.configs);
+  const navigate = useNavigate();
 
   const stats = useMemo(() => {
     const active = configs.filter((c) => c.status === "approved").length;
@@ -16,6 +20,16 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {/* Action buttons */}
+      <div className="flex items-center gap-3">
+        <Button onClick={() => navigate("/config-editor", { state: { action: "create" } })}>
+          <Plus size={16} className="mr-1" /> Add Config
+        </Button>
+        <Button variant="outline" onClick={() => navigate("/config-editor")}>
+          <Pencil size={16} className="mr-1" /> Edit Config
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label="Active Configs" value={stats.active} description="across all markets" color="green" />
         <StatCard
