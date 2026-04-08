@@ -1,23 +1,22 @@
-import { useState } from "react";
-import { getAllConfigs, approveConfig, rejectConfig } from "@/lib/config-store";
+import { useAppSelector, useAppDispatch } from "@/store";
+import { setStatus } from "@/store/configSlice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { CheckCircle, XCircle, FileText } from "lucide-react";
 
 export default function Approvals() {
-  const [configs, setConfigs] = useState(getAllConfigs);
+  const dispatch = useAppDispatch();
+  const configs = useAppSelector((s) => s.config.configs);
   const pending = configs.filter((c) => c.status === "pending");
 
   const handleApprove = (id: string) => {
-    approveConfig(id);
-    setConfigs(getAllConfigs());
+    dispatch(setStatus({ id, status: "approved" }));
     toast.success("Config approved");
   };
 
   const handleReject = (id: string) => {
-    rejectConfig(id);
-    setConfigs(getAllConfigs());
+    dispatch(setStatus({ id, status: "rejected" }));
     toast.success("Config rejected");
   };
 
