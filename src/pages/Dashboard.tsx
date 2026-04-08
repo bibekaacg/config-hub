@@ -20,16 +20,6 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Action buttons */}
-      <div className="flex items-center gap-3">
-        <Button onClick={() => navigate("/config-editor", { state: { action: "create" } })}>
-          <Plus size={16} className="mr-1" /> Add Config
-        </Button>
-        <Button variant="outline" onClick={() => navigate("/config-editor")}>
-          <Pencil size={16} className="mr-1" /> Edit Config
-        </Button>
-      </div>
-
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label="Active Configs" value={stats.active} description="across all markets" color="green" />
         <StatCard
@@ -50,6 +40,14 @@ export default function Dashboard() {
       <div className="bg-card rounded-lg border border-border">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h3 className="text-base font-semibold text-foreground">All Configurations</h3>
+          <div className="flex items-center gap-3">
+            <Button onClick={() => navigate("/config-editor", { state: { action: "create" } })}>
+              <Plus size={16} className="mr-1" /> Add Config
+            </Button>
+            <Button variant="outline" onClick={() => navigate("/config-editor")}>
+              <Pencil size={16} className="mr-1" /> Edit Config
+            </Button>
+          </div>
         </div>
         <ConfigTable configs={configs} />
       </div>
