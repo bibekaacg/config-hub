@@ -342,17 +342,17 @@ let stubConfigs: Config[] = [
   },
 ];
 
-const USE_REAL_API = false;
+const USE_REAL_API = true;
 
 export async function fetchAllConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve([...stubConfigs]);
-  const { data } = await api.get<{ allConfigs: Config[] }>("/");
+  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/configs");
   return data.allConfigs;
 }
 
 export async function fetchPendingConfigs(): Promise<Config[]> {
-  if (!USE_REAL_API) return Promise.resolve(stubConfigs.filter((c) => c.status === "PENDING"));
-  const { data } = await api.get<{ allConfigs: Config[] }>("/pending");
+  if (!USE_REAL_API) return Promise.resolve(stubConfigs);
+  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/approvals/pending");
   return data.allConfigs;
 }
 
@@ -409,7 +409,7 @@ export async function updateConfigApi(
     };
     return Promise.resolve({ ...stubConfigs[idx] });
   }
-  const { data } = await api.put<Config>(`/${id}`, payload);
+  const { data } = await api.post<Config>(`http://localhost:8088/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
   return data;
 }
 
@@ -417,7 +417,7 @@ export async function approveConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
     return updateConfigApi(id, { status: "ACTIVE" });
   }
-  const { data } = await api.patch<Config>(`/${id}/approve`);
+  const { data } = await api.post<Config>(`http://localhost:8088/api/approvals/${id}/approve`);
   return data;
 }
 
@@ -425,7 +425,7 @@ export async function rejectConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
     return updateConfigApi(id, { status: "REJECTED" });
   }
-  const { data } = await api.patch<Config>(`/${id}/reject`);
+  const { data } = await api.post<Config>(`http://localhost:8088/api/approvals/${id}/reject`);
   return data;
 }
 

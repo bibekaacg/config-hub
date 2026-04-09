@@ -10,7 +10,7 @@ export default function Approvals() {
   const dispatch = useAppDispatch();
   const configs = useAppSelector((s) => s.config.configs);
   const loading = useAppSelector((s) => s.config.loading);
-  const pending = configs.filter((c) => c.status === "PENDING");
+  const pending = configs
 
   useEffect(() => {
     dispatch(loadPendingConfigs());

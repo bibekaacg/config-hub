@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
-const markets = ["DE", "SE", "UK", "US", "FR", "FI"];
+const markets = ["DE", "SE", "UK", "US", "FR", "FI", "IT"];
 
 const emptyForm = {
   marketCode: "",
