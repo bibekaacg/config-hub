@@ -50,15 +50,19 @@ export default function ConfigEditor() {
   const editConfig = editId ? configs.find((c) => c.id === editId) : undefined;
 
   const handleSubmitForm = async (configPayload: Partial<Config>) => {
+    const currentMode = formMode;
+    const currentEditId = editId;
+    console.log("handleSubmitForm called", { currentMode, currentEditId, configPayload });
     try {
-      if (formMode === "create") {
+      if (currentMode === "create") {
         await dispatch(createConfigThunk(configPayload)).unwrap();
         toast.success(`Config created for ${configPayload.marketCode} – ${configPayload.productName}`);
-      } else if (formMode === "edit" && editId) {
-        await dispatch(updateConfigThunk({ id: editId, data: configPayload })).unwrap();
+      } else if (currentMode === "edit" && currentEditId) {
+        await dispatch(updateConfigThunk({ id: currentEditId, data: configPayload })).unwrap();
         toast.success("Config updated");
       }
-    } catch {
+    } catch (err) {
+      console.error("Submit failed", err);
       toast.error("Operation failed");
     }
     setFormMode("hidden");

@@ -71,6 +71,7 @@ export default function ConfigForm({ mode, config, onSubmit, onCancel }: ConfigF
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("ConfigForm handleSubmit triggered", { mode, marketCode: form.marketCode, productId: form.productId, productName: form.productName });
     if (!form.marketCode || !form.productId || !form.productName) {
       toast.error("Please fill required fields (Market, Product ID, Product Name)");
       return;
