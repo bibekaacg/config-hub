@@ -101,4 +101,15 @@ export interface Config {
   documents: DocumentsConfig | null;
   notifications: NotificationsConfig | null;
   meta: MetaConfig | null;
+  changedBy: string | null;
+  newValue?: {
+    credit?: {
+      bureauProvider?: string;
+      minCreditScore?: number;
+    };
+    fcc?: {
+      amlRiskScoreThreshold?: number;
+    }
+  }
+
 }

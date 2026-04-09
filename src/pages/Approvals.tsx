@@ -10,7 +10,7 @@ export default function Approvals() {
   const dispatch = useAppDispatch();
   const configs = useAppSelector((s) => s.config.configs);
   const loading = useAppSelector((s) => s.config.loading);
-  const pending = configs
+  const pending = configs;
 
   useEffect(() => {
     dispatch(loadPendingConfigs());
@@ -67,12 +67,12 @@ export default function Approvals() {
             {pending.map((c) => (
               <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
                 <td className="px-6 py-3 font-medium">{c.marketCode}</td>
-                <td className="px-6 py-3">{c.productName}</td>
+                <td className="px-6 py-3">{c.productId}</td>
                 <td className="px-6 py-3 font-mono">v{c.version}</td>
-                <td className="px-6 py-3">{c.credit?.bureauProvider ?? "—"}</td>
-                <td className="px-6 py-3 font-mono">{c.fcc?.amlRiskScoreThreshold ?? "—"}</td>
-                <td className="px-6 py-3 font-mono">{c.credit?.minCreditScore ?? "—"}</td>
-                <td className="px-6 py-3 text-xs text-muted-foreground">{c.meta?.lastModifiedBy ?? "unknown"}</td>
+                <td className="px-6 py-3">{c.newValue?.credit?.bureauProvider ?? "—"}</td>
+                <td className="px-6 py-3 font-mono">{c.newValue?.fcc?.amlRiskScoreThreshold ?? "—"}</td>
+                <td className="px-6 py-3 font-mono">{c.newValue?.credit?.minCreditScore ?? "—"}</td>
+                <td className="px-6 py-3 text-xs text-muted-foreground">{c.changedBy ?? "unknown"}</td>
                 <td className="px-6 py-3">
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => handleApprove(c.id)} title="Approve">
