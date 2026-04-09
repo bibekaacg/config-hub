@@ -1,7 +1,6 @@
 import axios from "axios";
 import { Config, ConfigStatus } from "@/lib/types";
 
-// ── Stub base URL – replace with your actual API endpoint ──
 const API_BASE = "/api/configs";
 
 const api = axios.create({
@@ -9,111 +8,374 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-// ── Stub data (mirrors Redux dummy data) ──
+// ── Stub data matching real API response ──
 let stubConfigs: Config[] = [
   {
-    id: "cfg-001",
-    market: "DE",
-    product: "Personal Loan",
-    version: "1.0",
-    bureau: "Schufa",
-    amlThreshold: 75,
-    minCreditScore: 650,
-    status: "approved",
-    createdBy: "editor@bank.com",
-    createdAt: "2025-12-01T10:00:00Z",
-    updatedAt: "2025-12-02T14:00:00Z",
+    id: "DE#PERSONAL_LOAN_V1",
+    marketCode: "DE",
+    productId: "PERSONAL_LOAN_V1",
+    productName: "Privatkredit",
+    status: "ACTIVE",
+    version: 1,
+    effectiveDate: "2025-01-01",
+    market: {
+      currency: "EUR",
+      language: "de-DE",
+      timezone: "Europe/Berlin",
+      regulatoryBody: "BaFin",
+      dataResidencyRegion: "eu-central-1",
+      gdprDataController: null,
+      legalEntityId: null,
+    },
+    product: {
+      minAmount: 1000,
+      maxAmount: 50000,
+      minTermMonths: 12,
+      maxTermMonths: 84,
+      interestRateModel: "FIXED",
+      interestRateMin: 3.9,
+      interestRateMax: 14.9,
+    },
+    workflow: {
+      idvEnabled: true,
+      idvProvider: "SIGNICAT_EID",
+      signicatProfile: "de-eid",
+      amlEnabled: true,
+      fraudCheckEnabled: true,
+      pepScreeningEnabled: true,
+      eSigningEnabled: true,
+      signingProvider: "SIGNICAT_SIGN",
+      documentSet: "DE_STANDARD_V2",
+      brokerCallbackEnabled: true,
+      outboundSalesEnabled: false,
+      referralPortalEnabled: true,
+      workflowSteps: null,
+    },
+    fcc: {
+      amlRiskScoreThreshold: 65,
+      fraudScoreThreshold: 70,
+      manualReviewThreshold: 50,
+      sanctionsListIds: ["EU_CONSOLIDATED", "UN_CONSOLIDATED", "OFAC"],
+      amlProvider: "SYMPHONY_AI",
+      fraudProvider: "THREATMETRIX",
+      pepDatabaseVersion: "2025_Q1",
+    },
+    credit: {
+      minCreditScore: 580,
+      dtiMaxRatio: 0.4,
+      bureauProvider: "SCHUFA",
+      scorecardId: "DE_SCORECARD_V3",
+      decisionEngineVersion: "DSS_V2",
+      bureauConsentWording: null,
+    },
+    documents: {
+      templateSet: "DE_TEMPLATES_V1",
+      loanAgreementTemplate: "DE_LOAN_AGREE_V2",
+      secciTemplate: "DE_SECCI_V1",
+      consentFormTemplate: "DE_CONSENT_V1",
+    },
+    notifications: {
+      emailTemplateSet: "DE_EMAIL_V1",
+      smsProvider: "TWILIO_EU",
+      supportedLanguages: ["de-DE", "en-GB"],
+      customerSupportNumber: null,
+      defaultSenderEmail: "no-reply@iorigination.de",
+    },
+    meta: {
+      lastModifiedBy: "system@company.com",
+      lastModifiedAt: "2026-04-07T15:38:52.732Z",
+      approvedBy: "admin@company.com",
+      approvedAt: "2026-04-07T15:38:52.732Z",
+      changeComment: null,
+    },
   },
   {
-    id: "cfg-002",
-    market: "SE",
-    product: "Mortgage",
-    version: "2.1",
-    bureau: "UC",
-    amlThreshold: 80,
-    minCreditScore: 700,
-    status: "approved",
-    createdBy: "editor@bank.com",
-    createdAt: "2025-11-15T09:00:00Z",
-    updatedAt: "2025-11-20T11:00:00Z",
+    id: "SE#PERSONAL_LOAN_V1",
+    marketCode: "SE",
+    productId: "PERSONAL_LOAN_V1",
+    productName: "Privatlån",
+    status: "ACTIVE",
+    version: 1,
+    effectiveDate: "2025-01-01",
+    market: {
+      currency: "SEK",
+      language: "sv-SE",
+      timezone: "Europe/Stockholm",
+      regulatoryBody: "Finansinspektionen",
+      dataResidencyRegion: "eu-north-1",
+      gdprDataController: null,
+      legalEntityId: null,
+    },
+    product: {
+      minAmount: 1000,
+      maxAmount: 50000,
+      minTermMonths: 12,
+      maxTermMonths: 84,
+      interestRateModel: "FIXED",
+      interestRateMin: 3.9,
+      interestRateMax: 14.9,
+    },
+    workflow: {
+      idvEnabled: true,
+      idvProvider: "SIGNICAT_BANKID",
+      signicatProfile: "se-bankid",
+      amlEnabled: true,
+      fraudCheckEnabled: true,
+      pepScreeningEnabled: false,
+      eSigningEnabled: true,
+      signingProvider: "SIGNICAT_SIGN",
+      documentSet: "SE_STANDARD_V2",
+      brokerCallbackEnabled: true,
+      outboundSalesEnabled: false,
+      referralPortalEnabled: true,
+      workflowSteps: null,
+    },
+    fcc: {
+      amlRiskScoreThreshold: 60,
+      fraudScoreThreshold: 70,
+      manualReviewThreshold: 50,
+      sanctionsListIds: ["EU_CONSOLIDATED", "OFAC"],
+      amlProvider: "SYMPHONY_AI",
+      fraudProvider: "THREATMETRIX",
+      pepDatabaseVersion: "2025_Q1",
+    },
+    credit: {
+      minCreditScore: 620,
+      dtiMaxRatio: 0.4,
+      bureauProvider: "UC_SE",
+      scorecardId: "SE_SCORECARD_V3",
+      decisionEngineVersion: "DSS_V2",
+      bureauConsentWording: null,
+    },
+    documents: {
+      templateSet: "SE_TEMPLATES_V1",
+      loanAgreementTemplate: "SE_LOAN_AGREE_V2",
+      secciTemplate: "SE_SECCI_V1",
+      consentFormTemplate: "SE_CONSENT_V1",
+    },
+    notifications: {
+      emailTemplateSet: "SE_EMAIL_V1",
+      smsProvider: "TWILIO_EU",
+      supportedLanguages: ["sv-SE", "en-GB"],
+      customerSupportNumber: null,
+      defaultSenderEmail: "no-reply@iorigination.se",
+    },
+    meta: {
+      lastModifiedBy: "system@company.com",
+      lastModifiedAt: "2026-04-07T15:38:52.803Z",
+      approvedBy: "admin@company.com",
+      approvedAt: "2026-04-07T15:38:52.803Z",
+      changeComment: null,
+    },
   },
   {
-    id: "cfg-003",
-    market: "UK",
-    product: "Credit Card",
-    version: "1.2",
-    bureau: "Experian",
-    amlThreshold: 60,
-    minCreditScore: 580,
-    status: "pending",
-    createdBy: "editor@bank.com",
-    createdAt: "2026-01-10T08:00:00Z",
-    updatedAt: "2026-01-10T08:00:00Z",
+    id: "UK#PERSONAL_LOAN_V1",
+    marketCode: "UK",
+    productId: "PERSONAL_LOAN_V1",
+    productName: "Personal Loan",
+    status: "PENDING",
+    version: 1,
+    effectiveDate: null,
+    market: null,
+    product: {
+      minAmount: 1000,
+      maxAmount: 50000,
+      minTermMonths: 12,
+      maxTermMonths: 84,
+      interestRateModel: "FIXED",
+      interestRateMin: 3.9,
+      interestRateMax: 14.9,
+    },
+    workflow: {
+      idvEnabled: true,
+      idvProvider: "SIGNICAT_EID",
+      signicatProfile: "de-eid",
+      amlEnabled: true,
+      fraudCheckEnabled: true,
+      pepScreeningEnabled: true,
+      eSigningEnabled: true,
+      signingProvider: "SIGNICAT_SIGN",
+      documentSet: "DE_STANDARD_V2",
+      brokerCallbackEnabled: true,
+      outboundSalesEnabled: false,
+      referralPortalEnabled: true,
+      workflowSteps: null,
+    },
+    fcc: {
+      amlRiskScoreThreshold: 65,
+      fraudScoreThreshold: 70,
+      manualReviewThreshold: 50,
+      sanctionsListIds: ["EU_CONSOLIDATED", "UN_CONSOLIDATED", "OFAC"],
+      amlProvider: "SYMPHONY_AI",
+      fraudProvider: "THREATMETRIX",
+      pepDatabaseVersion: null,
+    },
+    credit: {
+      minCreditScore: 580,
+      dtiMaxRatio: 0.4,
+      bureauProvider: "SCHUFA",
+      scorecardId: "DE_SCORECARD_V3",
+      decisionEngineVersion: "DSS_V2",
+      bureauConsentWording: null,
+    },
+    documents: null,
+    notifications: null,
+    meta: {
+      lastModifiedBy: "editor@company.com",
+      lastModifiedAt: "2026-04-07T21:10:58.637Z",
+      approvedBy: "editor@company.com",
+      approvedAt: "2026-04-07T21:33:18.476Z",
+      changeComment: "",
+    },
   },
   {
-    id: "cfg-004",
-    market: "US",
-    product: "Auto Loan",
-    version: "3.0",
-    bureau: "TransUnion",
-    amlThreshold: 70,
-    minCreditScore: 620,
-    status: "draft",
-    createdBy: "editor@bank.com",
-    createdAt: "2026-02-05T12:00:00Z",
-    updatedAt: "2026-02-05T12:00:00Z",
+    id: "FI#PERSONAL_LOAN_V1",
+    marketCode: "FI",
+    productId: "PERSONAL_LOAN_V1",
+    productName: "Henkilölaina",
+    status: "DRAFT",
+    version: 1,
+    effectiveDate: null,
+    market: null,
+    product: {
+      minAmount: 1000,
+      maxAmount: 50000,
+      minTermMonths: 12,
+      maxTermMonths: 84,
+      interestRateModel: "FIXED",
+      interestRateMin: 3.9,
+      interestRateMax: 14.9,
+    },
+    workflow: {
+      idvEnabled: true,
+      idvProvider: "SIGNICAT_EID",
+      signicatProfile: "de-eid",
+      amlEnabled: true,
+      fraudCheckEnabled: true,
+      pepScreeningEnabled: true,
+      eSigningEnabled: true,
+      signingProvider: "SIGNICAT_SIGN",
+      documentSet: "DE_STANDARD_V2",
+      brokerCallbackEnabled: true,
+      outboundSalesEnabled: false,
+      referralPortalEnabled: true,
+      workflowSteps: ["AML", "FRAUD", "CREDIT"],
+    },
+    fcc: {
+      amlRiskScoreThreshold: 65,
+      fraudScoreThreshold: 70,
+      manualReviewThreshold: 50,
+      sanctionsListIds: ["EU_CONSOLIDATED", "UN_CONSOLIDATED", "OFAC"],
+      amlProvider: "SYMPHONY_AI",
+      fraudProvider: "THREATMETRIX",
+      pepDatabaseVersion: null,
+    },
+    credit: {
+      minCreditScore: 580,
+      dtiMaxRatio: 0.4,
+      bureauProvider: "SCHUFA",
+      scorecardId: "DE_SCORECARD_V3",
+      decisionEngineVersion: "DSS_V2",
+      bureauConsentWording: null,
+    },
+    documents: null,
+    notifications: null,
+    meta: {
+      lastModifiedBy: "editor@company.com",
+      lastModifiedAt: "2026-04-07T21:39:35.017Z",
+      approvedBy: "editor@company.com",
+      approvedAt: "2026-04-07T21:40:00.669Z",
+      changeComment: "",
+    },
   },
   {
-    id: "cfg-005",
-    market: "FR",
-    product: "Personal Loan",
-    version: "1.0",
-    bureau: "Equifax",
-    amlThreshold: 65,
-    minCreditScore: 600,
-    status: "rejected",
-    createdBy: "editor@bank.com",
-    createdAt: "2026-03-01T07:00:00Z",
-    updatedAt: "2026-03-02T09:00:00Z",
-  },
-  {
-    id: "cfg-006",
-    market: "DE",
-    product: "Business Loan",
-    version: "1.1",
-    bureau: "Schufa",
-    amlThreshold: 85,
-    minCreditScore: 720,
-    status: "pending",
-    createdBy: "editor@bank.com",
-    createdAt: "2026-03-20T10:00:00Z",
-    updatedAt: "2026-03-20T10:00:00Z",
+    id: "FR#PERSONAL_LOAN_V1",
+    marketCode: "FR",
+    productId: "PERSONAL_LOAN_V1",
+    productName: "Prêt Personnel",
+    status: "REJECTED",
+    version: 1,
+    effectiveDate: null,
+    market: null,
+    product: {
+      minAmount: 1000,
+      maxAmount: 50000,
+      minTermMonths: 12,
+      maxTermMonths: 84,
+      interestRateModel: "FIXED",
+      interestRateMin: 3.9,
+      interestRateMax: 14.9,
+    },
+    workflow: {
+      idvEnabled: true,
+      idvProvider: "SIGNICAT_EID",
+      signicatProfile: "de-eid",
+      amlEnabled: true,
+      fraudCheckEnabled: true,
+      pepScreeningEnabled: true,
+      eSigningEnabled: true,
+      signingProvider: "SIGNICAT_SIGN",
+      documentSet: "DE_STANDARD_V2",
+      brokerCallbackEnabled: true,
+      outboundSalesEnabled: false,
+      referralPortalEnabled: true,
+      workflowSteps: ["AML", "FRAUD", "CREDIT"],
+    },
+    fcc: null,
+    credit: {
+      minCreditScore: 580,
+      dtiMaxRatio: 0.4,
+      bureauProvider: "SCHUFA",
+      scorecardId: "DE_SCORECARD_V3",
+      decisionEngineVersion: "DSS_V2",
+      bureauConsentWording: null,
+    },
+    documents: null,
+    notifications: null,
+    meta: {
+      lastModifiedBy: "editor@company.com",
+      lastModifiedAt: "2026-04-08T07:02:10.150Z",
+      approvedBy: "editor@company.com",
+      approvedAt: "2026-04-08T07:04:22.844Z",
+      changeComment: "",
+    },
   },
 ];
 
-// ── Toggle: set to true when real API is available ──
 const USE_REAL_API = false;
 
-// ── GET all configs ──
 export async function fetchAllConfigs(): Promise<Config[]> {
-  if (!USE_REAL_API) {
-    return Promise.resolve([...stubConfigs]);
-  }
-  const { data } = await api.get<Config[]>("/");
-  return data;
+  if (!USE_REAL_API) return Promise.resolve([...stubConfigs]);
+  const { data } = await api.get<{ allConfigs: Config[] }>("/");
+  return data.allConfigs;
 }
 
-// ── POST create config ──
 export async function createConfigApi(
-  payload: Omit<Config, "id" | "status" | "createdAt" | "updatedAt">
+  payload: Partial<Config>
 ): Promise<Config> {
   if (!USE_REAL_API) {
     const newConfig: Config = {
-      ...payload,
-      id: crypto.randomUUID(),
-      status: "draft",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      id: `${payload.marketCode}#${payload.productId}`,
+      marketCode: payload.marketCode || "",
+      productId: payload.productId || "",
+      productName: payload.productName || "",
+      status: "DRAFT",
+      version: 1,
+      effectiveDate: null,
+      market: payload.market || null,
+      product: payload.product || null,
+      workflow: payload.workflow || null,
+      fcc: payload.fcc || null,
+      credit: payload.credit || null,
+      documents: payload.documents || null,
+      notifications: payload.notifications || null,
+      meta: {
+        lastModifiedBy: "editor@company.com",
+        lastModifiedAt: new Date().toISOString(),
+        approvedBy: "",
+        approvedAt: "",
+        changeComment: null,
+      },
     };
     stubConfigs.push(newConfig);
     return Promise.resolve(newConfig);
@@ -122,7 +384,6 @@ export async function createConfigApi(
   return data;
 }
 
-// ── PUT update config ──
 export async function updateConfigApi(
   id: string,
   payload: Partial<Config>
@@ -130,35 +391,40 @@ export async function updateConfigApi(
   if (!USE_REAL_API) {
     const idx = stubConfigs.findIndex((c) => c.id === id);
     if (idx === -1) throw new Error("Config not found");
-    stubConfigs[idx] = { ...stubConfigs[idx], ...payload, updatedAt: new Date().toISOString() };
+    stubConfigs[idx] = {
+      ...stubConfigs[idx],
+      ...payload,
+      meta: {
+        ...stubConfigs[idx].meta!,
+        lastModifiedAt: new Date().toISOString(),
+        lastModifiedBy: "editor@company.com",
+      },
+    };
     return Promise.resolve({ ...stubConfigs[idx] });
   }
   const { data } = await api.put<Config>(`/${id}`, payload);
   return data;
 }
 
-// ── PATCH approve config ──
 export async function approveConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
-    return updateConfigApi(id, { status: "approved" });
+    return updateConfigApi(id, { status: "ACTIVE" });
   }
   const { data } = await api.patch<Config>(`/${id}/approve`);
   return data;
 }
 
-// ── PATCH reject config ──
 export async function rejectConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
-    return updateConfigApi(id, { status: "rejected" });
+    return updateConfigApi(id, { status: "REJECTED" });
   }
   const { data } = await api.patch<Config>(`/${id}/reject`);
   return data;
 }
 
-// ── PATCH submit for approval ──
 export async function submitForApprovalApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
-    return updateConfigApi(id, { status: "pending" });
+    return updateConfigApi(id, { status: "PENDING" });
   }
   const { data } = await api.patch<Config>(`/${id}/submit`);
   return data;
