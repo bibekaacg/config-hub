@@ -3,10 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { FileText } from "lucide-react";
 
 const statusColor: Record<string, string> = {
-  draft: "bg-muted text-muted-foreground",
-  pending: "bg-stat-orange/10 text-stat-orange",
-  approved: "bg-stat-green/10 text-stat-green",
-  rejected: "bg-destructive/10 text-destructive",
+  ACTIVE: "bg-stat-green/10 text-stat-green",
+  DRAFT: "bg-muted text-muted-foreground",
+  PENDING: "bg-stat-orange/10 text-stat-orange",
+  REJECTED: "bg-destructive/10 text-destructive",
 };
 
 export default function ConfigTable({ configs }: { configs: Config[] }) {
@@ -34,14 +34,14 @@ export default function ConfigTable({ configs }: { configs: Config[] }) {
         <tbody>
           {configs.map((c) => (
             <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
-              <td className="px-6 py-3 font-medium">{c.market}</td>
-              <td className="px-6 py-3">{c.product}</td>
-              <td className="px-6 py-3 font-mono">{c.version}</td>
-              <td className="px-6 py-3">{c.bureau}</td>
-              <td className="px-6 py-3 font-mono">{c.amlThreshold}</td>
-              <td className="px-6 py-3 font-mono">{c.minCreditScore}</td>
+              <td className="px-6 py-3 font-medium">{c.marketCode}</td>
+              <td className="px-6 py-3">{c.productName}</td>
+              <td className="px-6 py-3 font-mono">v{c.version}</td>
+              <td className="px-6 py-3">{c.credit?.bureauProvider ?? "—"}</td>
+              <td className="px-6 py-3 font-mono">{c.fcc?.amlRiskScoreThreshold ?? "—"}</td>
+              <td className="px-6 py-3 font-mono">{c.credit?.minCreditScore ?? "—"}</td>
               <td className="px-6 py-3">
-                <Badge className={`${statusColor[c.status]} capitalize text-xs font-medium`}>
+                <Badge className={`${statusColor[c.status] || ""} capitalize text-xs font-medium`}>
                   {c.status}
                 </Badge>
               </td>

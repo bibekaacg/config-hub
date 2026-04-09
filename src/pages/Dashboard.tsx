@@ -18,10 +18,10 @@ export default function Dashboard() {
   }, [dispatch]);
 
   const stats = useMemo(() => {
-    const active = configs.filter((c) => c.status === "approved").length;
-    const markets = new Set(configs.filter((c) => c.status === "approved").map((c) => c.market));
-    const pending = configs.filter((c) => c.status === "pending").length;
-    const products = new Set(configs.map((c) => `${c.market}-${c.product}`));
+    const active = configs.filter((c) => c.status === "ACTIVE").length;
+    const markets = new Set(configs.filter((c) => c.status === "ACTIVE").map((c) => c.marketCode));
+    const pending = configs.filter((c) => c.status === "PENDING").length;
+    const products = new Set(configs.map((c) => `${c.marketCode}-${c.productId}`));
     return { active, markets: Array.from(markets), pending, totalProducts: products.size };
   }, [configs]);
 
