@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { useAppSelector, useAppDispatch } from "@/store";
-import { addConfig, updateConfig, setStatus } from "@/store/configSlice";
+import { loadConfigs, createConfigThunk, updateConfigThunk, submitForApprovalThunk } from "@/store/configSlice";
 import { getUser } from "@/lib/config-store";
 import { Config } from "@/lib/types";
 import ConfigTable from "@/components/ConfigTable";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Plus, Pencil } from "lucide-react";
+import { useState } from "react";
 
 const markets = ["DE", "SE", "UK", "US", "FR"];
 const bureaus = ["Schufa", "UC", "Experian", "Equifax", "TransUnion"];
@@ -27,6 +28,12 @@ export default function ConfigEditor() {
   const dispatch = useAppDispatch();
   const configs = useAppSelector((s) => s.config.configs);
   const user = getUser();
+
+  useEffect(() => {
+    if (configs.length === 0) {
+      dispatch(loadConfigs());
+    }
+  }, [dispatch, configs.length]);
 
   const editorConfigs = configs.filter((c) => c.status === "draft" || c.status === "rejected");
 
@@ -53,37 +60,41 @@ export default function ConfigEditor() {
     setFormMode("edit");
   };
 
-  const handleSubmitForm = (e: React.FormEvent) => {
+  const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.market || !form.product || !form.version || !form.bureau || !form.amlThreshold || !form.minCreditScore) {
       toast.error("Please fill all fields");
       return;
     }
 
-    if (formMode === "create") {
-      dispatch(addConfig({
-        market: form.market,
-        product: form.product,
-        version: form.version,
-        bureau: form.bureau,
-        amlThreshold: Number(form.amlThreshold),
-        minCreditScore: Number(form.minCreditScore),
-        createdBy: user?.email || "unknown",
-      }));
-      toast.success(`Config created for ${form.market} – ${form.product}`);
-    } else if (formMode === "edit" && editId) {
-      dispatch(updateConfig({
-        id: editId,
-        data: {
+    try {
+      if (formMode === "create") {
+        await dispatch(createConfigThunk({
           market: form.market,
           product: form.product,
           version: form.version,
           bureau: form.bureau,
           amlThreshold: Number(form.amlThreshold),
           minCreditScore: Number(form.minCreditScore),
-        },
-      }));
-      toast.success("Config updated");
+          createdBy: user?.email || "unknown",
+        })).unwrap();
+        toast.success(`Config created for ${form.market} – ${form.product}`);
+      } else if (formMode === "edit" && editId) {
+        await dispatch(updateConfigThunk({
+          id: editId,
+          data: {
+            market: form.market,
+            product: form.product,
+            version: form.version,
+            bureau: form.bureau,
+            amlThreshold: Number(form.amlThreshold),
+            minCreditScore: Number(form.minCreditScore),
+          },
+        })).unwrap();
+        toast.success("Config updated");
+      }
+    } catch {
+      toast.error("Operation failed");
     }
 
     setFormMode("hidden");
@@ -91,14 +102,17 @@ export default function ConfigEditor() {
     setEditId(null);
   };
 
-  const handleSubmitForApproval = (id: string) => {
-    dispatch(setStatus({ id, status: "pending" }));
-    toast.success("Submitted for approval");
+  const handleSubmitForApproval = async (id: string) => {
+    try {
+      await dispatch(submitForApprovalThunk(id)).unwrap();
+      toast.success("Submitted for approval");
+    } catch {
+      toast.error("Submission failed");
+    }
   };
 
   return (
     <div className="space-y-6">
-      {/* Configurations Table */}
       <div className="bg-card rounded-lg border border-border">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <h3 className="text-base font-semibold text-foreground">Your Configurations</h3>
@@ -151,7 +165,6 @@ export default function ConfigEditor() {
         )}
       </div>
 
-      {/* Inline Configuration Form */}
       {formMode !== "hidden" && (
         <div className="bg-card rounded-lg border border-border">
           <div className="px-6 py-4 border-b border-border">
