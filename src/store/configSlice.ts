@@ -2,12 +2,17 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { Config } from "@/lib/types";
 import {
   fetchAllConfigs,
+  fetchPendingConfigs,
   createConfigApi,
   updateConfigApi,
   approveConfigApi,
   rejectConfigApi,
   submitForApprovalApi,
 } from "@/api/configApi";
+
+export const loadPendingConfigs = createAsyncThunk("config/loadPendingConfigs", async () => {
+  return await fetchPendingConfigs();
+});
 
 export const loadConfigs = createAsyncThunk("config/loadConfigs", async () => {
   return await fetchAllConfigs();
@@ -67,6 +72,9 @@ const configSlice = createSlice({
     builder.addCase(loadConfigs.pending, (state) => { state.loading = true; state.error = null; });
     builder.addCase(loadConfigs.fulfilled, (state, action) => { state.configs = action.payload; state.loading = false; });
     builder.addCase(loadConfigs.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Failed to load configs"; });
+    builder.addCase(loadPendingConfigs.pending, (state) => { state.loading = true; state.error = null; });
+    builder.addCase(loadPendingConfigs.fulfilled, (state, action) => { state.configs = action.payload; state.loading = false; });
+    builder.addCase(loadPendingConfigs.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Failed to load pending configs"; });
     builder.addCase(createConfigThunk.fulfilled, (state, action) => { state.configs.push(action.payload); });
     builder.addCase(updateConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
     builder.addCase(approveConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
