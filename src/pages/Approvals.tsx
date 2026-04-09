@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { useAppSelector, useAppDispatch } from "@/store";
-import { setStatus } from "@/store/configSlice";
+import { loadConfigs, approveConfigThunk, rejectConfigThunk } from "@/store/configSlice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -10,14 +11,28 @@ export default function Approvals() {
   const configs = useAppSelector((s) => s.config.configs);
   const pending = configs.filter((c) => c.status === "pending");
 
-  const handleApprove = (id: string) => {
-    dispatch(setStatus({ id, status: "approved" }));
-    toast.success("Config approved");
+  useEffect(() => {
+    if (configs.length === 0) {
+      dispatch(loadConfigs());
+    }
+  }, [dispatch, configs.length]);
+
+  const handleApprove = async (id: string) => {
+    try {
+      await dispatch(approveConfigThunk(id)).unwrap();
+      toast.success("Config approved");
+    } catch {
+      toast.error("Approval failed");
+    }
   };
 
-  const handleReject = (id: string) => {
-    dispatch(setStatus({ id, status: "rejected" }));
-    toast.success("Config rejected");
+  const handleReject = async (id: string) => {
+    try {
+      await dispatch(rejectConfigThunk(id)).unwrap();
+      toast.success("Config rejected");
+    } catch {
+      toast.error("Rejection failed");
+    }
   };
 
   if (pending.length === 0) {

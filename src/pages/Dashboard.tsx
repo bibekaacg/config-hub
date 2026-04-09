@@ -1,14 +1,21 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAppSelector } from "@/store";
+import { useAppSelector, useAppDispatch } from "@/store";
+import { loadConfigs } from "@/store/configSlice";
 import StatCard from "@/components/StatCard";
 import ConfigTable from "@/components/ConfigTable";
 import { Button } from "@/components/ui/button";
 import { Plus, Pencil } from "lucide-react";
 
 export default function Dashboard() {
+  const dispatch = useAppDispatch();
   const configs = useAppSelector((s) => s.config.configs);
+  const loading = useAppSelector((s) => s.config.loading);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    dispatch(loadConfigs());
+  }, [dispatch]);
 
   const stats = useMemo(() => {
     const active = configs.filter((c) => c.status === "approved").length;
@@ -22,19 +29,9 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard label="Active Configs" value={stats.active} description="across all markets" color="green" />
-        <StatCard
-          label="Live Markets"
-          value={stats.markets.length}
-          description={stats.markets.join(" · ") || "none yet"}
-          color="blue"
-        />
+        <StatCard label="Live Markets" value={stats.markets.length} description={stats.markets.join(" · ") || "none yet"} color="blue" />
         <StatCard label="Pending Approvals" value={stats.pending} description="awaiting four-eyes review" color="orange" />
-        <StatCard
-          label="Total Products"
-          value={stats.totalProducts}
-          description="market × product configs"
-          color="purple"
-        />
+        <StatCard label="Total Products" value={stats.totalProducts} description="market × product configs" color="purple" />
       </div>
 
       <div className="bg-card rounded-lg border border-border">
@@ -49,7 +46,11 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
-        <ConfigTable configs={configs} />
+        {loading ? (
+          <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">Loading...</div>
+        ) : (
+          <ConfigTable configs={configs} />
+        )}
       </div>
     </div>
   );
