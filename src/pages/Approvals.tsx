@@ -9,12 +9,10 @@ import { CheckCircle, XCircle, FileText } from "lucide-react";
 export default function Approvals() {
   const dispatch = useAppDispatch();
   const configs = useAppSelector((s) => s.config.configs);
-  const pending = configs.filter((c) => c.status === "pending");
+  const pending = configs.filter((c) => c.status === "PENDING");
 
   useEffect(() => {
-    if (configs.length === 0) {
-      dispatch(loadConfigs());
-    }
+    if (configs.length === 0) dispatch(loadConfigs());
   }, [dispatch, configs.length]);
 
   const handleApprove = async (id: string) => {
@@ -51,16 +49,16 @@ export default function Approvals() {
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <h4 className="font-semibold text-foreground">{c.market} – {c.product}</h4>
+                <h4 className="font-semibold text-foreground">{c.marketCode} – {c.productName}</h4>
                 <Badge className="bg-stat-orange/10 text-stat-orange text-xs">Pending</Badge>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-1 text-sm">
-                <p><span className="text-muted-foreground">Version:</span> <span className="font-mono">{c.version}</span></p>
-                <p><span className="text-muted-foreground">Bureau:</span> {c.bureau}</p>
-                <p><span className="text-muted-foreground">AML Threshold:</span> <span className="font-mono">{c.amlThreshold}</span></p>
-                <p><span className="text-muted-foreground">Min Score:</span> <span className="font-mono">{c.minCreditScore}</span></p>
+                <p><span className="text-muted-foreground">Version:</span> <span className="font-mono">v{c.version}</span></p>
+                <p><span className="text-muted-foreground">Bureau:</span> {c.credit?.bureauProvider ?? "—"}</p>
+                <p><span className="text-muted-foreground">AML Threshold:</span> <span className="font-mono">{c.fcc?.amlRiskScoreThreshold ?? "—"}</span></p>
+                <p><span className="text-muted-foreground">Min Score:</span> <span className="font-mono">{c.credit?.minCreditScore ?? "—"}</span></p>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Submitted by {c.createdBy}</p>
+              <p className="text-xs text-muted-foreground mt-2">Modified by {c.meta?.lastModifiedBy ?? "unknown"}</p>
             </div>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => handleReject(c.id)}>

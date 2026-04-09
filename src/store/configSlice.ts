@@ -1,5 +1,5 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { Config, ConfigStatus } from "@/lib/types";
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { Config } from "@/lib/types";
 import {
   fetchAllConfigs,
   createConfigApi,
@@ -9,15 +9,13 @@ import {
   submitForApprovalApi,
 } from "@/api/configApi";
 
-// ── Async Thunks ──
-
 export const loadConfigs = createAsyncThunk("config/loadConfigs", async () => {
   return await fetchAllConfigs();
 });
 
 export const createConfigThunk = createAsyncThunk(
   "config/createConfig",
-  async (payload: Omit<Config, "id" | "status" | "createdAt" | "updatedAt">) => {
+  async (payload: Partial<Config>) => {
     return await createConfigApi(payload);
   }
 );
@@ -31,26 +29,18 @@ export const updateConfigThunk = createAsyncThunk(
 
 export const approveConfigThunk = createAsyncThunk(
   "config/approveConfig",
-  async (id: string) => {
-    return await approveConfigApi(id);
-  }
+  async (id: string) => await approveConfigApi(id)
 );
 
 export const rejectConfigThunk = createAsyncThunk(
   "config/rejectConfig",
-  async (id: string) => {
-    return await rejectConfigApi(id);
-  }
+  async (id: string) => await rejectConfigApi(id)
 );
 
 export const submitForApprovalThunk = createAsyncThunk(
   "config/submitForApproval",
-  async (id: string) => {
-    return await submitForApprovalApi(id);
-  }
+  async (id: string) => await submitForApprovalApi(id)
 );
-
-// ── Slice ──
 
 interface ConfigState {
   configs: Config[];
@@ -64,53 +54,24 @@ const initialState: ConfigState = {
   error: null,
 };
 
+const updateById = (configs: Config[], payload: Config) => {
+  const idx = configs.findIndex((c) => c.id === payload.id);
+  if (idx !== -1) configs[idx] = payload;
+};
+
 const configSlice = createSlice({
   name: "config",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
-    // Load all
-    builder.addCase(loadConfigs.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    });
-    builder.addCase(loadConfigs.fulfilled, (state, action) => {
-      state.configs = action.payload;
-      state.loading = false;
-    });
-    builder.addCase(loadConfigs.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.error.message || "Failed to load configs";
-    });
-
-    // Create
-    builder.addCase(createConfigThunk.fulfilled, (state, action) => {
-      state.configs.push(action.payload);
-    });
-
-    // Update
-    builder.addCase(updateConfigThunk.fulfilled, (state, action) => {
-      const idx = state.configs.findIndex((c) => c.id === action.payload.id);
-      if (idx !== -1) state.configs[idx] = action.payload;
-    });
-
-    // Approve
-    builder.addCase(approveConfigThunk.fulfilled, (state, action) => {
-      const idx = state.configs.findIndex((c) => c.id === action.payload.id);
-      if (idx !== -1) state.configs[idx] = action.payload;
-    });
-
-    // Reject
-    builder.addCase(rejectConfigThunk.fulfilled, (state, action) => {
-      const idx = state.configs.findIndex((c) => c.id === action.payload.id);
-      if (idx !== -1) state.configs[idx] = action.payload;
-    });
-
-    // Submit for approval
-    builder.addCase(submitForApprovalThunk.fulfilled, (state, action) => {
-      const idx = state.configs.findIndex((c) => c.id === action.payload.id);
-      if (idx !== -1) state.configs[idx] = action.payload;
-    });
+    builder.addCase(loadConfigs.pending, (state) => { state.loading = true; state.error = null; });
+    builder.addCase(loadConfigs.fulfilled, (state, action) => { state.configs = action.payload; state.loading = false; });
+    builder.addCase(loadConfigs.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Failed to load configs"; });
+    builder.addCase(createConfigThunk.fulfilled, (state, action) => { state.configs.push(action.payload); });
+    builder.addCase(updateConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
+    builder.addCase(approveConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
+    builder.addCase(rejectConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
+    builder.addCase(submitForApprovalThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
   },
 });
 
