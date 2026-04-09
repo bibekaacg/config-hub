@@ -54,8 +54,12 @@ function AuthenticatedApp({ user, onLogout }: { user: User; onLogout: () => void
         <main className="flex-1 p-8">
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/config-editor" element={<ConfigEditor />} />
-            <Route path="/approvals" element={<Approvals />} />
+            {user.role === "editor" && (
+              <Route path="/config-editor" element={<ConfigEditor />} />
+            )}
+            {user.role === "approver" && (
+              <Route path="/approvals" element={<Approvals />} />
+            )}
             <Route path="/audit-history" element={<AuditHistory />} />
             <Route path="/integrations" element={<Integrations />} />
             <Route path="*" element={<NotFound />} />

@@ -2,12 +2,17 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { Config } from "@/lib/types";
 import {
   fetchAllConfigs,
+  fetchPendingConfigs,
   createConfigApi,
   updateConfigApi,
   approveConfigApi,
   rejectConfigApi,
   submitForApprovalApi,
 } from "@/api/configApi";
+
+export const loadPendingConfigs = createAsyncThunk("config/loadPendingConfigs", async () => {
+  return await fetchPendingConfigs();
+});
 
 export const loadConfigs = createAsyncThunk("config/loadConfigs", async () => {
   return await fetchAllConfigs();
