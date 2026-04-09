@@ -350,6 +350,12 @@ export async function fetchAllConfigs(): Promise<Config[]> {
   return data.allConfigs;
 }
 
+export async function fetchPendingConfigs(): Promise<Config[]> {
+  if (!USE_REAL_API) return Promise.resolve(stubConfigs.filter((c) => c.status === "PENDING"));
+  const { data } = await api.get<{ allConfigs: Config[] }>("/pending");
+  return data.allConfigs;
+}
+
 export async function createConfigApi(
   payload: Partial<Config>
 ): Promise<Config> {
