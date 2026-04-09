@@ -3,12 +3,14 @@ import { LayoutDashboard, Settings, CheckCircle, Clock, Link, LogOut } from "luc
 import { User } from "@/lib/types";
 import { logoutUser } from "@/lib/config-store";
 
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Config Editor", icon: Settings, path: "/config-editor" },
-  { label: "Approvals", icon: CheckCircle, path: "/approvals" },
-  { label: "Audit History", icon: Clock, path: "/audit-history" },
-  { label: "Integrations", icon: Link, path: "/integrations" },
+import { UserRole } from "@/lib/types";
+
+const allNavItems = [
+  { label: "Dashboard", icon: LayoutDashboard, path: "/", roles: ["editor", "approver"] as UserRole[] },
+  { label: "Config Editor", icon: Settings, path: "/config-editor", roles: ["editor"] as UserRole[] },
+  { label: "Approvals", icon: CheckCircle, path: "/approvals", roles: ["approver"] as UserRole[] },
+  { label: "Audit History", icon: Clock, path: "/audit-history", roles: ["editor", "approver"] as UserRole[] },
+  { label: "Integrations", icon: Link, path: "/integrations", roles: ["editor", "approver"] as UserRole[] },
 ];
 
 interface AppSidebarProps {
@@ -38,7 +40,7 @@ export default function AppSidebar({ user, onLogout }: AppSidebarProps) {
         <p className="text-[10px] font-mono uppercase tracking-widest text-sidebar-foreground/50 px-3 mb-2">
           Navigation
         </p>
-        {navItems.map((item) => {
+        {allNavItems.filter((item) => item.roles.includes(user.role)).map((item) => {
           const active = location.pathname === item.path;
           return (
             <button
