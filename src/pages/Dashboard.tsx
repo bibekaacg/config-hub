@@ -3,9 +3,16 @@ import { useNavigate } from "react-router-dom";
 import { useAppSelector, useAppDispatch } from "@/store";
 import { loadConfigs } from "@/store/configSlice";
 import StatCard from "@/components/StatCard";
-import ConfigTable from "@/components/ConfigTable";
 import { Button } from "@/components/ui/button";
-import { Plus, Pencil } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Pencil, FileText } from "lucide-react";
+
+const statusColor: Record<string, string> = {
+  ACTIVE: "bg-stat-green/10 text-stat-green",
+  DRAFT: "bg-muted text-muted-foreground",
+  PENDING: "bg-stat-orange/10 text-stat-orange",
+  REJECTED: "bg-destructive/10 text-destructive",
+};
 
 export default function Dashboard() {
   const dispatch = useAppDispatch();
@@ -25,6 +32,10 @@ export default function Dashboard() {
     return { active, markets: Array.from(markets), pending, totalProducts: products.size };
   }, [configs]);
 
+  const handleEdit = (id: string) => {
+    navigate("/config-editor", { state: { editId: id } });
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -41,15 +52,47 @@ export default function Dashboard() {
             <Button onClick={() => navigate("/config-editor", { state: { action: "create" } })}>
               <Plus size={16} className="mr-1" /> Add Config
             </Button>
-            <Button variant="outline" onClick={() => navigate("/config-editor")}>
-              <Pencil size={16} className="mr-1" /> Edit Config
-            </Button>
           </div>
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">Loading...</div>
+        ) : configs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <FileText size={40} className="mb-3 opacity-40" />
+            <p className="text-sm">No configurations yet</p>
+          </div>
         ) : (
-          <ConfigTable configs={configs} />
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  {["Market", "Product", "Version", "Bureau", "AML Threshold", "Min Credit Score", "Status", "Actions"].map((h) => (
+                    <th key={h} className="text-left px-6 py-3 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {configs.map((c) => (
+                  <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors">
+                    <td className="px-6 py-3 font-medium">{c.marketCode}</td>
+                    <td className="px-6 py-3">{c.productName}</td>
+                    <td className="px-6 py-3 font-mono">v{c.version}</td>
+                    <td className="px-6 py-3">{c.credit?.bureauProvider ?? "—"}</td>
+                    <td className="px-6 py-3 font-mono">{c.fcc?.amlRiskScoreThreshold ?? "—"}</td>
+                    <td className="px-6 py-3 font-mono">{c.credit?.minCreditScore ?? "—"}</td>
+                    <td className="px-6 py-3">
+                      <Badge className={`${statusColor[c.status] || ""} capitalize text-xs font-medium`}>{c.status}</Badge>
+                    </td>
+                    <td className="px-6 py-3">
+                      <Button size="sm" variant="ghost" onClick={() => handleEdit(c.id)} title="Edit configuration">
+                        <Pencil size={14} />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
