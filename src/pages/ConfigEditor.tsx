@@ -109,11 +109,11 @@ export default function ConfigEditor() {
                 {editorConfigs.map((c) => (
                   <tr key={c.id} className="border-b border-border last:border-0 hover:bg-muted/50">
                     <td className="px-6 py-3 font-medium">{c.marketCode}</td>
-                    <td className="px-6 py-3">{c.productName}</td>
+                    <td className="px-6 py-3">{c.productId}</td>
                     <td className="px-6 py-3 font-mono">v{c.version}</td>
-                    <td className="px-6 py-3">{c.credit?.bureauProvider ?? "—"}</td>
-                    <td className="px-6 py-3 font-mono">{c.fcc?.amlRiskScoreThreshold ?? "—"}</td>
-                    <td className="px-6 py-3 font-mono">{c.credit?.minCreditScore ?? "—"}</td>
+                    <td className="px-6 py-3">{c.newValue?.credit?.bureauProvider ?? "—"}</td>
+                    <td className="px-6 py-3 font-mono">{c.newValue?.fcc?.amlRiskScoreThreshold ?? "—"}</td>
+                    <td className="px-6 py-3 font-mono">{c.newValue?.credit?.minCreditScore ?? "—"}</td>
                     <td className="px-6 py-3 capitalize text-xs">{c.status}</td>
                     <td className="px-6 py-3">
                       <div className="flex gap-2">
