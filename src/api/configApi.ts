@@ -356,6 +356,19 @@ export async function fetchPendingConfigs(): Promise<Config[]> {
   return data.allConfigs;
 }
 
+export async function fetchAuditHistoryConfigs(): Promise<Config[]> {
+  if (!USE_REAL_API) {
+    const sorted = [...stubConfigs].sort((a, b) => {
+      const aDate = a.meta?.lastModifiedAt ?? "";
+      const bDate = b.meta?.lastModifiedAt ?? "";
+      return new Date(bDate).getTime() - new Date(aDate).getTime();
+    });
+    return Promise.resolve(sorted);
+  }
+  const { data } = await api.get<{ allConfigs: Config[] }>("/audit-history");
+  return data.allConfigs;
+}
+
 export async function createConfigApi(
   payload: Partial<Config>
 ): Promise<Config> {

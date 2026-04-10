@@ -3,6 +3,7 @@ import { Config } from "@/lib/types";
 import {
   fetchAllConfigs,
   fetchPendingConfigs,
+  fetchAuditHistoryConfigs,
   createConfigApi,
   updateConfigApi,
   approveConfigApi,
