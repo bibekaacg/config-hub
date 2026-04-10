@@ -342,7 +342,7 @@ let stubConfigs: Config[] = [
   },
 ];
 
-const USE_REAL_API = true;
+const USE_REAL_API = false;
 
 export async function fetchAllConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve([...stubConfigs]);
@@ -353,6 +353,19 @@ export async function fetchAllConfigs(): Promise<Config[]> {
 export async function fetchPendingConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve(stubConfigs);
   const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/approvals/pending");
+  return data.allConfigs;
+}
+
+export async function fetchAuditHistoryConfigs(): Promise<Config[]> {
+  if (!USE_REAL_API) {
+    const sorted = [...stubConfigs].sort((a, b) => {
+      const aDate = a.meta?.lastModifiedAt ?? "";
+      const bDate = b.meta?.lastModifiedAt ?? "";
+      return new Date(bDate).getTime() - new Date(aDate).getTime();
+    });
+    return Promise.resolve(sorted);
+  }
+  const { data } = await api.get<{ allConfigs: Config[] }>("/audit-history");
   return data.allConfigs;
 }
 

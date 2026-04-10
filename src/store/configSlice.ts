@@ -3,6 +3,7 @@ import { Config } from "@/lib/types";
 import {
   fetchAllConfigs,
   fetchPendingConfigs,
+  fetchAuditHistoryConfigs,
   createConfigApi,
   updateConfigApi,
   approveConfigApi,
@@ -16,6 +17,10 @@ export const loadPendingConfigs = createAsyncThunk("config/loadPendingConfigs", 
 
 export const loadConfigs = createAsyncThunk("config/loadConfigs", async () => {
   return await fetchAllConfigs();
+});
+
+export const loadAuditHistory = createAsyncThunk("config/loadAuditHistory", async () => {
+  return await fetchAuditHistoryConfigs();
 });
 
 export const createConfigThunk = createAsyncThunk(
@@ -75,6 +80,9 @@ const configSlice = createSlice({
     builder.addCase(loadPendingConfigs.pending, (state) => { state.loading = true; state.error = null; });
     builder.addCase(loadPendingConfigs.fulfilled, (state, action) => { state.configs = action.payload; state.loading = false; });
     builder.addCase(loadPendingConfigs.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Failed to load pending configs"; });
+    builder.addCase(loadAuditHistory.pending, (state) => { state.loading = true; state.error = null; });
+    builder.addCase(loadAuditHistory.fulfilled, (state, action) => { state.configs = action.payload; state.loading = false; });
+    builder.addCase(loadAuditHistory.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Failed to load audit history"; });
     builder.addCase(createConfigThunk.fulfilled, (state, action) => { state.configs.push(action.payload); });
     builder.addCase(updateConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
     builder.addCase(approveConfigThunk.fulfilled, (state, action) => { updateById(state.configs, action.payload); });
