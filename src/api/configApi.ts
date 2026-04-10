@@ -342,7 +342,7 @@ let stubConfigs: Config[] = [
   },
 ];
 
-const USE_REAL_API = false;
+const USE_REAL_API = true;
 
 export async function fetchAllConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve([...stubConfigs]);
@@ -365,7 +365,7 @@ export async function fetchAuditHistoryConfigs(): Promise<Config[]> {
     });
     return Promise.resolve(sorted);
   }
-  const { data } = await api.get<{ allConfigs: Config[] }>("/audit-history");
+  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/configs/audit/history");
   return data.allConfigs;
 }
 
@@ -400,7 +400,7 @@ export async function createConfigApi(
     return Promise.resolve(newConfig);
   }
   //TODO : Biswas add real API call here
-  const { data } = await api.post<Config>("/", payload);
+  const { data } = await api.post<Config>(`http://localhost:8088/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
   return data;
 }
 
