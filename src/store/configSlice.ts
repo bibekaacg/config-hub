@@ -19,6 +19,10 @@ export const loadConfigs = createAsyncThunk("config/loadConfigs", async () => {
   return await fetchAllConfigs();
 });
 
+export const loadAuditHistory = createAsyncThunk("config/loadAuditHistory", async () => {
+  return await fetchAuditHistoryConfigs();
+});
+
 export const createConfigThunk = createAsyncThunk(
   "config/createConfig",
   async (payload: Partial<Config>) => {
