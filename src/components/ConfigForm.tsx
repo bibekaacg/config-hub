@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
-const markets = ["DE", "SE", "UK", "US", "FR", "FI", "IT"];
+const markets = ["DE", "SE", "UK", "FR", "FI", "IT", "AT"];
 
 const emptyForm = {
   marketCode: "",
@@ -152,11 +152,11 @@ export default function ConfigForm({ mode, config, onSubmit, onCancel }: ConfigF
             </div>
             <div className="space-y-1.5">
               <Label>Product ID</Label>
-              <Input value={form.productId} onChange={(e) => set("productId", e.target.value)} placeholder="e.g. PERSONAL_LOAN_V1" />
+              <Input value={form.productId} onChange={(e) => set("productId", e.target.value)} placeholder="e.g. CREDIT_CARD" />
             </div>
             <div className="space-y-1.5">
               <Label>Product Name</Label>
-              <Input value={form.productName} onChange={(e) => set("productName", e.target.value)} placeholder="e.g. Privatkredit" />
+              <Input value={form.productName} onChange={(e) => set("productName", e.target.value)} placeholder="e.g. Credit Card" />
             </div>
           </div>
         </div>

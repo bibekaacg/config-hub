@@ -1,11 +1,14 @@
 import axios from "axios";
 import { Config, ConfigStatus } from "@/lib/types";
 
-const API_BASE = "/api/configs";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const api = axios.create({
   baseURL: API_BASE,
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": import.meta.env.VITE_API_KEY,
+  },
 });
 
 // ── Stub data matching real API response ──
@@ -88,6 +91,7 @@ let stubConfigs: Config[] = [
       approvedAt: "2026-04-07T15:38:52.732Z",
       changeComment: null,
     },
+    changedBy: ""
   },
   {
     id: "SE#PERSONAL_LOAN_V1",
@@ -167,6 +171,7 @@ let stubConfigs: Config[] = [
       approvedAt: "2026-04-07T15:38:52.803Z",
       changeComment: null,
     },
+    changedBy: ""
   },
   {
     id: "UK#PERSONAL_LOAN_V1",
@@ -227,6 +232,7 @@ let stubConfigs: Config[] = [
       approvedAt: "2026-04-07T21:33:18.476Z",
       changeComment: "",
     },
+    changedBy: ""
   },
   {
     id: "FI#PERSONAL_LOAN_V1",
@@ -287,6 +293,7 @@ let stubConfigs: Config[] = [
       approvedAt: "2026-04-07T21:40:00.669Z",
       changeComment: "",
     },
+    changedBy: ""
   },
   {
     id: "FR#PERSONAL_LOAN_V1",
@@ -339,6 +346,7 @@ let stubConfigs: Config[] = [
       approvedAt: "2026-04-08T07:04:22.844Z",
       changeComment: "",
     },
+    changedBy: ""
   },
 ];
 
@@ -346,13 +354,13 @@ const USE_REAL_API = true;
 
 export async function fetchAllConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve([...stubConfigs]);
-  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/configs");
+  const { data } = await api.get<{ allConfigs: Config[] }>("/api/configs");
   return data.allConfigs;
 }
 
 export async function fetchPendingConfigs(): Promise<Config[]> {
   if (!USE_REAL_API) return Promise.resolve(stubConfigs);
-  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/approvals/pending");
+  const { data } = await api.get<{ allConfigs: Config[] }>("/api/approvals/pending");
   return data.allConfigs;
 }
 
@@ -365,7 +373,7 @@ export async function fetchAuditHistoryConfigs(): Promise<Config[]> {
     });
     return Promise.resolve(sorted);
   }
-  const { data } = await api.get<{ allConfigs: Config[] }>("http://localhost:8088/api/configs/audit/history");
+  const { data } = await api.get<{ allConfigs: Config[] }>("/api/configs/audit/history");
   return data.allConfigs;
 }
 
@@ -395,12 +403,13 @@ export async function createConfigApi(
         approvedAt: "",
         changeComment: null,
       },
+      changedBy: ""
     };
     stubConfigs.push(newConfig);
     return Promise.resolve(newConfig);
   }
   //TODO : Biswas add real API call here
-  const { data } = await api.post<Config>(`http://localhost:8088/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
+  const { data } = await api.post<Config>(`/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
   return data;
 }
 
@@ -422,7 +431,7 @@ export async function updateConfigApi(
     };
     return Promise.resolve({ ...stubConfigs[idx] });
   }
-  const { data } = await api.post<Config>(`http://localhost:8088/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
+  const { data } = await api.post<Config>(`/api/configs/${payload.marketCode}/${payload.productId}/draft`, payload);
   return data;
 }
 
@@ -430,7 +439,7 @@ export async function approveConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
     return updateConfigApi(id, { status: "ACTIVE" });
   }
-  const { data } = await api.post<Config>(`http://localhost:8088/api/approvals/${id}/approve`);
+  const { data } = await api.post<Config>(`/api/approvals/${id}/approve`);
   return data;
 }
 
@@ -438,7 +447,7 @@ export async function rejectConfigApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
     return updateConfigApi(id, { status: "REJECTED" });
   }
-  const { data } = await api.post<Config>(`http://localhost:8088/api/approvals/${id}/reject`);
+  const { data } = await api.post<Config>(`/api/approvals/${id}/reject`);
   return data;
 }
 
@@ -446,6 +455,6 @@ export async function submitForApprovalApi(id: string): Promise<Config> {
   if (!USE_REAL_API) {
     return updateConfigApi(id, { status: "PENDING" });
   }
-  const { data } = await api.patch<Config>(`/${id}/submit`);
+  const { data } = await api.patch<Config>(`/api/configs/${id}/submit`);
   return data;
 }
